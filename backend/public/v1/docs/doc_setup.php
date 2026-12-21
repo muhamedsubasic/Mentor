@@ -12,9 +12,19 @@ use OpenApi\Attributes as OA;
     version: '1.0'
 )]
 #[OA\Server(url: API_BASE_URL, description: 'This server')]
+#[OA\SecurityScheme(securityScheme: 'bearerAuth', type: 'http', scheme: 'bearer', bearerFormat: 'JWT')]
+#[OA\OpenApi(security: [['bearerAuth' => []]])]
+#[OA\Schema(
+    schema: 'AuthResponse',
+    properties: [
+        new OA\Property(property: 'user', ref: '#/components/schemas/User'),
+        new OA\Property(property: 'token', type: 'string', example: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...')
+    ]
+)]
 #[OA\Schema(
     schema: 'Error',
     properties: [
+        new OA\Property(property: 'status', type: 'integer', example: 400),
         new OA\Property(property: 'error', type: 'string', example: 'Field \'name\' is required.')
     ]
 )]

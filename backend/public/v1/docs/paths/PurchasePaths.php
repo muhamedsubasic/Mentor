@@ -8,6 +8,7 @@ class PurchasePaths
         tags: ['purchases'],
         summary: 'List all purchases (newest first)',
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'List of purchases',
                 content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Purchase')))
         ]
@@ -19,6 +20,8 @@ class PurchasePaths
         tags: ['purchases'],
         summary: 'Total revenue from all purchases',
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'Total revenue',
                 content: new OA\JsonContent(
                     properties: [new OA\Property(property: 'total', type: 'number', format: 'float', example: 577.49)]
@@ -36,6 +39,8 @@ class PurchasePaths
                 schema: new OA\Schema(type: 'integer'))
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'Purchases of the user (empty array if none)',
                 content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Purchase')))
         ]
@@ -51,6 +56,8 @@ class PurchasePaths
                 schema: new OA\Schema(type: 'integer'))
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Not your purchase', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'The purchase',
                 content: new OA\JsonContent(ref: '#/components/schemas/Purchase')),
             new OA\Response(response: 404, description: 'Purchase not found',
@@ -68,6 +75,7 @@ class PurchasePaths
             content: new OA\JsonContent(ref: '#/components/schemas/PurchaseInput')
         ),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 201, description: 'Created purchase',
                 content: new OA\JsonContent(ref: '#/components/schemas/Purchase')),
             new OA\Response(response: 400, description: 'Invalid data (unknown user_id or course_id, or user already purchased this course)',
@@ -85,6 +93,8 @@ class PurchasePaths
                 schema: new OA\Schema(type: 'integer'))
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 403, description: 'Purchases cannot be updated; refund and re-create instead',
                 content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
@@ -100,6 +110,8 @@ class PurchasePaths
                 schema: new OA\Schema(type: 'integer'))
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'Refunded',
                 content: new OA\JsonContent(ref: '#/components/schemas/Message')),
             new OA\Response(response: 404, description: 'Purchase not found',

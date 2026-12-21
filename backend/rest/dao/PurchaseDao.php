@@ -43,6 +43,22 @@ class PurchaseDao extends BaseDao
         return $result !== null;
     }
 
+    /** How many times a course was bought (a bought course cannot be deleted) */
+    public function count_by_course($course_id)
+    {
+        return (int) $this->query_unique(
+            "SELECT COUNT(*) AS total FROM purchases WHERE course_id = :course_id",
+            ['course_id' => $course_id]
+        )['total'];
+    }
+
+    /** How much one user has spent in total */
+    public function get_total_by_user($user_id)
+    {
+        $result = $this->query_unique("SELECT SUM(amount) AS total FROM purchases WHERE user_id = :user_id", ['user_id' => $user_id]);
+        return (float) ($result['total'] ?? 0.00);
+    }
+
     /** Get total earnings */
     public function get_total_revenue()
     {

@@ -36,6 +36,16 @@ class CourseDao extends BaseDao
         return $this->query(self::SELECT . " WHERE c.trainer_id = :trainer_id ORDER BY c.name", ['trainer_id' => $trainer_id]);
     }
 
+    public function count_by_category($category_id)
+    {
+        return (int) $this->query_unique("SELECT COUNT(*) AS total FROM courses WHERE category_id = :category_id", ['category_id' => $category_id])['total'];
+    }
+
+    public function count_by_trainer($trainer_id)
+    {
+        return (int) $this->query_unique("SELECT COUNT(*) AS total FROM courses WHERE trainer_id = :trainer_id", ['trainer_id' => $trainer_id])['total'];
+    }
+
     public function search_by_name($keyword)
     {
         return $this->query(self::SELECT . " WHERE c.name LIKE :keyword ORDER BY c.name", ['keyword' => "%$keyword%"]);

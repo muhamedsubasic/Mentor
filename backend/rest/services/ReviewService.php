@@ -25,8 +25,11 @@ class ReviewService extends BaseService
         return $this->dao->get_by_course($course_id);
     }
 
-    public function add($review)
+    public function add($review, $current_user = null)
     {
+        if ($current_user !== null) {
+            $review['user_id'] = $current_user['id'];
+        }
         Validator::required($review, ['user_id', 'course_id']);
         
         if (!$this->course_dao->get_by_id($review['course_id'])) {
@@ -44,11 +47,18 @@ class ReviewService extends BaseService
         return parent::add($this->empty_to_null($review, ['comment']));
     }
 
-    public function update($review, $id)
+    public function update($review, $id, $current_user = null)
     {
+        $this->check_owner($this->get_by_id($id), $current_user);
         $review = $this->empty_to_null($review, ['comment']);
         $changes = ['rating' => $review['rating'] ?? null, 'comment' => $review['comment'] ?? null];
         return parent::update($changes, $id);
+    }
+
+    public function delete($id, $current_user = null)
+    {
+        $this->check_owner($this->get_by_id($id), $current_user);
+        $this->dao->delete($id);
     }
 
     protected function validate($review, $id = null)

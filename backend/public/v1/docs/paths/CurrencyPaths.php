@@ -35,6 +35,7 @@ class CurrencyPaths
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 200,
                 description: 'Conversion result',

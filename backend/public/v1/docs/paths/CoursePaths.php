@@ -5,6 +5,7 @@ class CoursePaths
 {
     #[OA\Get(
         path: '/courses',
+        security: [],
         tags: ['courses'],
         summary: 'List all courses',
         responses: [
@@ -16,6 +17,7 @@ class CoursePaths
 
     #[OA\Get(
         path: '/courses/search',
+        security: [],
         tags: ['courses'],
         summary: 'Search courses by name (LIKE %q%)',
         parameters: [
@@ -33,6 +35,7 @@ class CoursePaths
 
     #[OA\Get(
         path: '/courses/category/{category_id}',
+        security: [],
         tags: ['courses'],
         summary: 'List courses in one category',
         parameters: [
@@ -48,6 +51,7 @@ class CoursePaths
 
     #[OA\Get(
         path: '/courses/trainer/{trainer_id}',
+        security: [],
         tags: ['courses'],
         summary: 'List courses taught by one trainer',
         parameters: [
@@ -63,6 +67,7 @@ class CoursePaths
 
     #[OA\Get(
         path: '/courses/{id}/reviews',
+        security: [],
         tags: ['courses', 'reviews'],
         summary: 'List reviews of one course',
         parameters: [
@@ -80,6 +85,7 @@ class CoursePaths
 
     #[OA\Get(
         path: '/courses/{id}',
+        security: [],
         tags: ['courses'],
         summary: 'Get one course',
         parameters: [
@@ -104,6 +110,8 @@ class CoursePaths
             content: new OA\JsonContent(ref: '#/components/schemas/CourseInput')
         ),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 201, description: 'Created course',
                 content: new OA\JsonContent(ref: '#/components/schemas/Course')),
             new OA\Response(response: 400, description: 'Invalid data (missing field, bad price, unknown category_id or trainer_id)',
@@ -125,6 +133,8 @@ class CoursePaths
             content: new OA\JsonContent(ref: '#/components/schemas/CourseInput')
         ),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'Updated course',
                 content: new OA\JsonContent(ref: '#/components/schemas/Course')),
             new OA\Response(response: 400, description: 'Invalid data',
@@ -144,6 +154,8 @@ class CoursePaths
                 schema: new OA\Schema(type: 'integer'))
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'Deleted',
                 content: new OA\JsonContent(ref: '#/components/schemas/Message')),
             new OA\Response(response: 400, description: 'Course has purchases and cannot be deleted',

@@ -35,3 +35,47 @@
 **Cases where the AI was wrong**
 
 1. No issues with creation
+
+## Milestone 3 – Business logic, presentation layer, OpenAPI and external API
+
+**Tools used:** Copilot, for the external API integration (`CurrencyService`, `CurrencyRoutes`, `CurrencyPaths`). All of it was reviewed by hand.
+
+**Most important prompts**
+- "Create a CurrencyService that converts a course price between currencies using ExchangeRate-API v6 (pair endpoint) with curl. Validate amount, from and to, and keep the API key out of the code."
+- "Add a GET /currency/convert route that only calls the service, and document it in OpenAPI with 200, 400 and 503 responses"
+
+**Cases where the AI was wrong**
+
+1. *What:* The first version of `CurrencyService` had the API key written directly into the request URL in the service.
+
+   *How noticed:* Reviewing the code against the project rule that keys and secrets belong only in `config.php`, which is not committed.
+
+   *Fix:* Moved the key to `Config::EXCHANGE_API_KEY()` and `Config::EXCHANGE_API_BASE()` in `config.php`, with a placeholder (`your-key-here`) in `config.example.php`.
+
+3. *What:* Converting a currency to itself (e.g. EUR → EUR) still called the external API, which wasted a request from the free quota.
+
+   *How noticed:* Reviewing the service logic.
+
+   *Fix:* When `from` and `to` are the same, the service returns the amount with rate 1.0 without calling the API.
+
+## Milestone 4 – Authentication, authorization, middleware, logging, connected frontend
+
+**Tools used:** Copilot, for the frontend pages and JavaScript to add more and fix existing. All of it was reviewed by hand.
+
+**Most important prompts**
+- "Connect the frontend to the backend: AJAX for every view, JWT on every request, 401 → login, 403 → message, role-based UI and no static data"
+- "Do not add new libraries: use Bootstrap toasts and plain tables instead of toastr and DataTables"
+
+**Cases where the AI was wrong**
+
+1. *What:* `course-details.html` reused element ids (`course-name`, `course-price`, `review-form`, ...) that also exist in the admin modals. Because spapp keeps every loaded view in the DOM, `$("#review-form")` would have selected the wrong form.
+
+   *How noticed:* A check that lists duplicate id values across all views.
+
+   *Fix:* Renamed the course-details ids to `detail-(name-of-detail)` and updated `course-details-page.js` to match.
+
+2. *What:* The role dropdown in the admin user modal (`admin-users.html`) only offered Admin and User, but one seed account has the `trainer` role. Editing that user would have shown the wrong role and changed it on save.
+
+   *How noticed:* Comparing the dropdown options with the roles in the database.
+
+   *Fix:* Added a Trainer option to the dropdown.
