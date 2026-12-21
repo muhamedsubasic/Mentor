@@ -54,6 +54,15 @@ class UserService extends BaseService
         return $this->dao->get_by_id($id);
     }
 
+    public function delete($id, $current_user = null)
+    {
+        $this->get_by_id($id);
+        if ($current_user !== null && (int) $current_user['id'] === (int) $id) {
+            throw new ValidationException('You cannot delete your own account.');
+        }
+        $this->dao->delete($id);
+    }
+
     protected function validate($user, $id = null)
     {
         Validator::required($user, ['first_name', 'last_name', 'email', 'role']);

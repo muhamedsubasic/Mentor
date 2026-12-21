@@ -1,0 +1,73 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Review Moderation</h2>
+</div>
+
+<div class="card border-0 shadow-sm p-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Course</th>
+          <th>User</th>
+          <th>Rating</th>
+          <th>Comment</th>
+          <th>Date</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <!-- Filled by admin-reviews-page.js from GET /reviews -->
+      <tbody id="reviews-table"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Edit modal (only rating and comment can change) -->
+<div class="modal fade" id="review-modal" tabindex="-1" aria-labelledby="review-modal-title" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" id="review-form">
+      <div class="modal-header">
+        <h5 class="modal-title" id="review-modal-title">Edit Review</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="mb-3">
+          <label class="form-label" for="review-rating">Rating</label>
+          <select class="form-select" id="review-rating" name="rating">
+            <option value="5">5 – Excellent</option>
+            <option value="4">4 – Good</option>
+            <option value="3">3 – Average</option>
+            <option value="2">2 – Poor</option>
+            <option value="1">1 – Bad</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="review-comment">Comment</label>
+          <textarea class="form-control" id="review-comment" name="comment" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal fade" id="delete-review-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Delete Review</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">Delete the review of <strong id="delete-review-name"></strong>?</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-delete-review">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>

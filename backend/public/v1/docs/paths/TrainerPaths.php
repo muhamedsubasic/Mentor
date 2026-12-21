@@ -5,6 +5,7 @@ class TrainerPaths
 {
     #[OA\Get(
         path: '/trainers',
+        security: [],
         tags: ['trainers'],
         summary: 'List all trainers',
         responses: [
@@ -16,6 +17,7 @@ class TrainerPaths
 
     #[OA\Get(
         path: '/trainers/specialty/{specialty}',
+        security: [],
         tags: ['trainers'],
         summary: 'Find trainers by specialty (exact match, case-insensitive)',
         parameters: [
@@ -33,6 +35,7 @@ class TrainerPaths
 
     #[OA\Get(
         path: '/trainers/{id}',
+        security: [],
         tags: ['trainers'],
         summary: 'Get one trainer',
         parameters: [
@@ -57,6 +60,8 @@ class TrainerPaths
             content: new OA\JsonContent(ref: '#/components/schemas/TrainerInput')
         ),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 201, description: 'Created trainer',
                 content: new OA\JsonContent(ref: '#/components/schemas/Trainer')),
             new OA\Response(response: 400, description: 'Invalid data (missing name, name too short/long)',
@@ -78,6 +83,8 @@ class TrainerPaths
             content: new OA\JsonContent(ref: '#/components/schemas/TrainerInput')
         ),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'Updated trainer',
                 content: new OA\JsonContent(ref: '#/components/schemas/Trainer')),
             new OA\Response(response: 400, description: 'Invalid data',
@@ -97,6 +104,8 @@ class TrainerPaths
                 schema: new OA\Schema(type: 'integer'))
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'Deleted',
                 content: new OA\JsonContent(ref: '#/components/schemas/Message')),
             new OA\Response(response: 400, description: 'Trainer is assigned to courses and cannot be deleted',

@@ -19,9 +19,10 @@
 
   <!-- Main CSS File -->
   <link href="assets/css/main.css" rel="stylesheet">
+  <link href="css/app.css" rel="stylesheet">
 </head>
 
-<body class="index-page">
+<body class="index-page role-guest">
 
   <!-- Header Section -->
   <header id="header" class="header d-flex align-items-center sticky-top">
@@ -38,76 +39,83 @@
           <li><a href="#about" class="nav-link">About</a></li>
           <li><a href="#courses" class="nav-link">Courses</a></li>
           <li><a href="#trainers" class="nav-link">Trainers</a></li>
-          <li><a href="#events" class="nav-link">Events</a></li>
-          <li><a href="#pricing" class="nav-link">Pricing</a></li>
           <li><a href="#contact" class="nav-link">Contact</a></li>
-
-          <!-- Only for viewing for now, will be removed and hidden later when we handle user and admin login authentication -->
-           
-          <li><a href="#admin-dashboard" class="nav-link">admin-dashboard</a></li>
-          <li><a href="#user-dashboard" class="nav-link">user-dashboard</a></li>
+          
+          <li class="user-only"><a href="#user-dashboard" class="nav-link">My Account</a></li>
+          <li class="admin-only"><a href="#admin-dashboard" class="nav-link">Admin Panel</a></li>
+          <li class="auth-only"><a href="#login" class="nav-link js-logout">Logout</a></li>
         </ul>
         <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
       </nav>
 
-      <a class="btn-getstarted" href="#login">Get Started</a>
+      <a class="btn-getstarted guest-only" href="#login">Log In</a>
+      <a class="btn-getstarted auth-only" id="header-account-link" href="#user-dashboard"><i class="bi bi-person-circle"></i> <span id="header-user-name"></span></a>
 
     </div>
   </header>
 
-  <!-- ADMIN SIDEBAR (Hidden by default)          -->
+  <!-- ADMIN SIDEBAR -->
   <aside id="admin-sidebar" class="dashboard-sidebar admin-sidebar" style="display: none;">
-    <h4 class="text-center fw-bold mb-4 mt-4" style="color: var(--accent-color);">Admin Panel</h4>
+    <h4 class="text-center fw-bold mb-1 mt-4 text-accent">Admin Panel</h4>
+    <p class="text-center text-muted sidebar-user mb-4 js-sidebar-user"></p>
     <nav class="nav flex-column">
       <a class="nav-link" href="#admin-dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
       <a class="nav-link" href="#admin-users"><i class="bi bi-people"></i> Users</a>
       <a class="nav-link" href="#admin-courses"><i class="bi bi-book"></i> Courses</a>
+      <a class="nav-link" href="#admin-categories"><i class="bi bi-tags"></i> Categories</a>
+      <a class="nav-link" href="#admin-trainers"><i class="bi bi-person-video3"></i> Trainers</a>
       <a class="nav-link" href="#admin-purchases"><i class="bi bi-cart"></i> Purchases</a>
+      <a class="nav-link" href="#admin-reviews"><i class="bi bi-chat-square-text"></i> Reviews</a>
       <hr>
-      <a class="nav-link text-danger" href="#home"><i class="bi bi-box-arrow-right"></i> Logout</a>
+      <a class="nav-link" href="#home"><i class="bi bi-house"></i> Back to Website</a>
+      <a class="nav-link text-danger js-logout" href="#login"><i class="bi bi-box-arrow-right"></i> Logout</a>
     </nav>
   </aside>
 
-  <!-- USER SIDEBAR (Hidden by default)           -->
+  <!-- USER SIDEBAR -->
   <aside id="user-sidebar" class="dashboard-sidebar user-sidebar" style="display: none;">
-    <h4 class="text-center fw-bold mb-4 mt-4" style="color: #0d6efd;">My Account</h4>
+    <h4 class="text-center fw-bold mb-1 mt-4 text-primary">My Account</h4>
+    <p class="text-center text-muted sidebar-user mb-4 js-sidebar-user"></p>
     <nav class="nav flex-column">
       <a class="nav-link" href="#user-dashboard"><i class="bi bi-person-badge"></i> Overview</a>
       <a class="nav-link" href="#user-courses"><i class="bi bi-journal-bookmark"></i> My Courses</a>
-      <a class="nav-link" href="#user-subscriptions"><i class="bi bi-credit-card"></i> Subscriptions</a>
+      <a class="nav-link" href="#user-purchases"><i class="bi bi-receipt"></i> My Purchases</a>
       <hr>
-      <a class="nav-link text-danger" href="#home"><i class="bi bi-box-arrow-right"></i> Logout</a>
+      <a class="nav-link" href="#courses"><i class="bi bi-search"></i> Browse Courses</a>
+      <a class="nav-link" href="#home"><i class="bi bi-house"></i> Back to Website</a>
+      <a class="nav-link text-danger js-logout" href="#login"><i class="bi bi-box-arrow-right"></i> Logout</a>
     </nav>
   </aside>
 
   <!-- SPApp Main Container -->
   <main id="spapp" class="main">
+    <!-- Public pages -->
     <section id="home" data-load="home.html"></section>
     <section id="about" data-load="about.html"></section>
     <section id="courses" data-load="courses.html"></section>
+    <section id="course-details" data-load="course-details.html"></section>
     <section id="trainers" data-load="trainers.html"></section>
-    <section id="events" data-load="events.html"></section>
-    <section id="pricing" data-load="pricing.html"></section>
     <section id="contact" data-load="contact.html"></section>
     <section id="login" data-load="login.html"></section>
     <section id="register" data-load="register.html"></section>
-    
-     <!-- Admin Pages -->
+
+    <!-- Admin pages (admins only) -->
     <section id="admin-dashboard" data-load="admin-dashboard.html"></section>
     <section id="admin-users" data-load="admin-users.html"></section>
     <section id="admin-courses" data-load="admin-courses.html"></section>
+    <section id="admin-categories" data-load="admin-categories.html"></section>
+    <section id="admin-trainers" data-load="admin-trainers.html"></section>
     <section id="admin-purchases" data-load="admin-purchases.html"></section>
-    
-    <!-- User Pages -->
+    <section id="admin-reviews" data-load="admin-reviews.html"></section>
+
+    <!-- User pages (logged-in users) -->
     <section id="user-dashboard" data-load="user-dashboard.html"></section>
     <section id="user-courses" data-load="user-courses.html"></section>
-    <section id="user-subscriptions" data-load="user-subscriptions.html"></section>
-
+    <section id="user-purchases" data-load="user-purchases.html"></section>
   </main>
 
   <!-- Footer Section -->
-   <footer id="footer" class="footer position-relative light-background">
-
+  <footer id="footer" class="footer position-relative light-background">
     <div class="container footer-top">
       <div class="row gy-4">
         <div class="col-lg-4 col-md-6 footer-about">
@@ -131,22 +139,22 @@
         <div class="col-lg-2 col-md-3 footer-links">
           <h4>Useful Links</h4>
           <ul>
-            <li><a href="#">Home</a></li>
-            <li><a href="#">About us</a></li>
-            <li><a href="#">Services</a></li>
-            <li><a href="#">Terms of service</a></li>
-            <li><a href="#">Privacy policy</a></li>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About us</a></li>
+            <li><a href="#courses">Courses</a></li>
+            <li><a href="#trainers">Trainers</a></li>
+            <li><a href="#contact">Contact</a></li>
           </ul>
         </div>
 
         <div class="col-lg-2 col-md-3 footer-links">
-          <h4>Our Services</h4>
+          <h4>Your Account</h4>
           <ul>
-            <li><a href="#">Web Design</a></li>
-            <li><a href="#">Web Development</a></li>
-            <li><a href="#">Product Management</a></li>
-            <li><a href="#">Marketing</a></li>
-            <li><a href="#">Graphic Design</a></li>
+            <li class="guest-only"><a href="#login">Log in</a></li>
+            <li class="guest-only"><a href="#register">Register</a></li>
+            <li class="user-only"><a href="#user-dashboard">My Account</a></li>
+            <li class="user-only"><a href="#user-courses">My Courses</a></li>
+            <li class="admin-only"><a href="#admin-dashboard">Admin Panel</a></li>
           </ul>
         </div>
 
@@ -160,7 +168,6 @@
             <div class="sent-message">Your subscription request has been sent. Thank you!</div>
           </form>
         </div>
-
       </div>
     </div>
 
@@ -170,11 +177,13 @@
         <!-- All the links in the footer should remain intact. -->
         <!-- You can delete the links only if you've purchased the pro version. -->
         <!-- Licensing information: https://bootstrapmade.com/license/ -->
-        <!-- Purchase the pro version with working PHP/AJAX contact form: [buy-url] -->
-        Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a> Distributed by <a href=“https://themewagon.com>ThemeWagon
+        Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a> Distributed by <a href="https://themewagon.com">ThemeWagon</a>
       </div>
     </div>
   </footer>
+
+  <!-- Toast messages -->
+  <div id="toast-container" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
 
   <!-- Scroll Top & Preloader -->
   <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
@@ -188,10 +197,32 @@
   <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
   <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
 
-  <!-- SPApp & App Initialization -->
+  <!-- SPApp + template widgets -->
   <script src="js/lib/jquery.spapp.js"></script>
   <script src="js/main.js"></script>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/rest-client.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/pages/home-page.js"></script>
+  <script src="js/pages/courses-page.js"></script>
+  <script src="js/pages/course-details-page.js"></script>
+  <script src="js/pages/trainers-page.js"></script>
+  <script src="js/pages/login-page.js"></script>
+  <script src="js/pages/register-page.js"></script>
+  <script src="js/pages/admin-dashboard-page.js"></script>
+  <script src="js/pages/admin-users-page.js"></script>
+  <script src="js/pages/admin-courses-page.js"></script>
+  <script src="js/pages/admin-categories-page.js"></script>
+  <script src="js/pages/admin-trainers-page.js"></script>
+  <script src="js/pages/admin-purchases-page.js"></script>
+  <script src="js/pages/admin-reviews-page.js"></script>
+  <script src="js/pages/user-dashboard-page.js"></script>
+  <script src="js/pages/user-courses-page.js"></script>
+  <script src="js/pages/user-purchases-page.js"></script>
   <script src="js/app.js"></script>
+
 </body>
 
 </html>

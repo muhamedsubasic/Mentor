@@ -45,9 +45,61 @@ Entities: users, courses, categories, trainers, purchases, reviews.
 
 3. Create the Configuration File:
 
-    - Create a file named ```config.php``` inside the ```config``` folder and add code from ```config.example.php```
+    - Create a file named ```config.php``` inside the ```backend/config``` folder and add code from ```config.example.php```
+    - Set your own ```JWT_SECRET``` (at least 32 random characters), e.g. the output of ```php -r "echo bin2hex(random_bytes(32));"```
 
-4. Open the Project:
+4. Install the PHP dependencies (FlightPHP, firebase/php-jwt, swagger-php):
+
+    - Open a terminal in the ```backend``` folder and run ```composer install```
+
+5. Open the Project:
 
     - Open your web browser.
     - Navigate to project folder: ```http://localhost/Mentor/frontend```
+    - API documentation (Swagger UI): ```http://localhost/Mentor/backend/public/v1/docs/``` – log in with ```POST /auth/login```, click **Authorize** and paste the token (without the word Bearer).
+
+Test account: ```admin@mentorcourses.ba``` / ```Admin123!```. A regular user account can be created on the Register page.
+
+## Authentication and Authorization
+
+- **Register / login**: ```POST /auth/register``` and ```POST /auth/login``` return ```{"user": {...}, "token": "..."}```. Passwords are stored only as ```password_hash()``` (bcrypt). Registration always creates a regular user (role ```student```); a ```role``` sent by the client is ignored.
+- **JWT**: signed with ```JWT_SECRET``` (HS256), valid for ```JWT_EXPIRATION``` seconds (24 h). The frontend keeps it in ```localStorage``` and sends ```Authorization: Bearer <token>``` with every request (```frontend/js/rest-client.js```).
+- **Middleware** (```backend/middleware/```):
+
+| Middleware | What it does | Answer when it fails |
+| :--- | :--- | :---: |
+| ```AuthMiddleware``` | verifies the JWT, puts the user into ```Flight::get('user')``` | 401 |
+| ```RoleMiddleware``` | reusable role check, e.g. ```new RoleMiddleware([Roles::ADMIN])``` | 403 |
+| ```RequestLogMiddleware``` | writes every request to ```logs/info.log``` | – |
+| ```ErrorMiddleware``` | turns every exception into JSON ```{"status", "error"}```, writes 401/403/500/503 to ```logs/error.log``` | – |
+
+- **Ownership** (```BaseService::check_owner()```): users can only read their own purchases and edit/delete their own reviews (403 otherwise). ```user_id``` is always taken from the token, never from the request body.
+
+### Permission matrix
+
+| Resource | Guest | User (```student```) | Admin |
+| :--- | :---: | :---: | :---: |
+| categories, trainers, courses | read | read | full CRUD |
+| reviews | read (per course) | read; write own (only after buying); edit/delete own | full CRUD (moderation) |
+| purchases | – | buy for themselves; read own | read all, record, refund, revenue |
+| users | – | only own account (```/auth/me```) | full CRUD (cannot delete own account) |
+| dashboard | – | own statistics | platform statistics |
+| currency conversion (external API) | – | yes | yes |
+
+Hiding admin buttons in the frontend (```.admin-only``` in ```frontend/css/app.css```) is only user experience – the backend checks every request.
+
+## Logging
+
+Both files are in ```backend/logs/``` and are never committed. Passwords and tokens are never logged.
+
+```
+[2026-12-20 21:23:16] INFO LOGIN user=1 role=admin
+[2026-12-20 21:23:18] INFO POST /purchases 201 user=5 role=student 23ms        <- info.log: every request
+[2026-12-20 21:20:50] ERROR GET /purchases 401 user=- role=- Missing authentication token.
+[2026-12-20 21:23:18] ERROR GET /purchases/1 403 user=5 role=student You can only access your own purchases.
+[2026-12-20 21:20:50] ERROR LOGIN FAILED email=admin@mentorcourses.ba            <- error.log: 401/403/500 + failed logins
+[2026-12-20 22:13:07] INFO EXTERNAL API ExchangeRate-API pair EUR->USD amount=10 HTTP 200 257ms
+[2026-12-20 22:13:08] ERROR EXTERNAL API FAILED ExchangeRate-API pair EUR->XXX amount=10 HTTP 404 error=unsupported-code 213ms
+```
+
+External API calls are logged by `CurrencyService` with the currency pair only. The request URL is never logged because it contains the API key.

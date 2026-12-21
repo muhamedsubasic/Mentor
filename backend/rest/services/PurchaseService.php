@@ -18,8 +18,11 @@ class PurchaseService extends BaseService
         $this->course_dao = $course_dao ?? new CourseDao();
     }
 
-    public function add($purchase)
+    public function add($purchase, $current_user = null)
     {
+        if ($current_user !== null && $current_user['role'] !== Roles::ADMIN) {
+            $purchase['user_id'] = $current_user['id'];
+        }
         return parent::add($this->prepare($purchase));
     }
 
@@ -31,6 +34,26 @@ class PurchaseService extends BaseService
     public function get_by_user($user_id)
     {
         return $this->dao->get_by_user($user_id);
+    }
+
+    public function get_for_user($current_user, $user_id = null)
+    {
+        if ($current_user['role'] !== Roles::ADMIN) {
+            return $this->dao->get_by_user($current_user['id']);
+        }
+        return $user_id ? $this->dao->get_by_user($user_id) : $this->dao->get_all();
+    }
+
+    public function get_by_id_for($id, $current_user)
+    {
+        $purchase = $this->get_by_id($id);
+        $this->check_owner($purchase, $current_user);
+        return $purchase;
+    }
+
+    public function get_total_by_user($user_id)
+    {
+        return $this->dao->get_total_by_user($user_id);
     }
 
     public function has_purchased($user_id, $course_id)

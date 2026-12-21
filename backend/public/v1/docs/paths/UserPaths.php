@@ -8,6 +8,8 @@ class UserPaths
         tags: ['users'],
         summary: 'List all users (no password hash is returned)',
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 200,
                 description: 'List of users',
@@ -31,6 +33,8 @@ class UserPaths
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 200,
                 description: 'The user',
@@ -54,6 +58,8 @@ class UserPaths
             content: new OA\JsonContent(ref: '#/components/schemas/UserInput')
         ),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 201,
                 description: 'Created user (answer never contains the password hash)',
@@ -86,6 +92,8 @@ class UserPaths
             content: new OA\JsonContent(ref: '#/components/schemas/UserInput')
         ),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 200,
                 description: 'Updated user',
@@ -119,6 +127,8 @@ class UserPaths
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 200,
                 description: 'Deleted',

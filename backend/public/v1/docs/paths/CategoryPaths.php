@@ -5,6 +5,7 @@ class CategoryPaths
 {
     #[OA\Get(
         path: '/categories',
+        security: [],
         tags: ['categories'],
         summary: 'List all categories',
         responses: [
@@ -19,6 +20,7 @@ class CategoryPaths
 
     #[OA\Get(
         path: '/categories/{id}',
+        security: [],
         tags: ['categories'],
         summary: 'Get one category',
         parameters: [
@@ -54,6 +56,8 @@ class CategoryPaths
             content: new OA\JsonContent(ref: '#/components/schemas/CategoryInput')
         ),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 201,
                 description: 'Created category',
@@ -86,6 +90,8 @@ class CategoryPaths
             content: new OA\JsonContent(ref: '#/components/schemas/CategoryInput')
         ),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 200,
                 description: 'Updated category',
@@ -119,6 +125,8 @@ class CategoryPaths
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 200,
                 description: 'Deleted',

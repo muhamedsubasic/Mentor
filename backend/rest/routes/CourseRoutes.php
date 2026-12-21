@@ -28,14 +28,14 @@ Flight::route('GET /courses/@id:[0-9]+', function ($id) {
 Flight::route('POST /courses', function () {
     $data = Flight::request()->data->getData();
     Flight::json(Flight::course_service()->add($data), 201);
-});
+})->addMiddleware(new AuthMiddleware())->addMiddleware(new RoleMiddleware([Roles::ADMIN]));
 
 Flight::route('PUT /courses/@id:[0-9]+', function ($id) {
     $data = Flight::request()->data->getData();
     Flight::json(Flight::course_service()->update($data, $id));
-});
+})->addMiddleware(new AuthMiddleware())->addMiddleware(new RoleMiddleware([Roles::ADMIN]));
 
 Flight::route('DELETE /courses/@id:[0-9]+', function ($id) {
     Flight::course_service()->delete($id);
     Flight::json(['message' => 'Course deleted.']);
-});
+})->addMiddleware(new AuthMiddleware())->addMiddleware(new RoleMiddleware([Roles::ADMIN]));

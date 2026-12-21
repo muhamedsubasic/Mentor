@@ -2,13 +2,13 @@
 /*
  * Entry point of the REST API.
  *
- *   HTTP request -> routes (presentation) -> services (business logic) -> dao (data access) -> MySQL
+ *   HTTP request -> [middleware] -> routes (presentation) -> services (business logic) -> dao (data access) -> MySQL
  */
 require __DIR__ . '/vendor/autoload.php';
 
 if (!file_exists(__DIR__ . '/config/config.php')) {
     http_response_code(500);
-    exit('Missing backend/config/config.php – copy config.example.php to config.php and set your database credentials.');
+    exit('Missing backend/config/config.php – copy config.example.php to config.php and set your values.');
 }
 
 require_once __DIR__ . '/rest/services/CategoryService.php';
@@ -18,60 +18,64 @@ require_once __DIR__ . '/rest/services/PurchaseService.php';
 require_once __DIR__ . '/rest/services/UserService.php';
 require_once __DIR__ . '/rest/services/ReviewService.php';
 require_once __DIR__ . '/rest/services/CurrencyService.php';
+require_once __DIR__ . '/rest/services/AuthService.php';
+require_once __DIR__ . '/rest/services/DashboardService.php';
+
+require_once __DIR__ . '/middleware/AuthMiddleware.php';
+require_once __DIR__ . '/middleware/RoleMiddleware.php';
+require_once __DIR__ . '/middleware/RequestLogMiddleware.php';
+require_once __DIR__ . '/middleware/ErrorMiddleware.php';
+require_once __DIR__ . '/utils/Roles.php';
+require_once __DIR__ . '/utils/Logger.php';
 
 // Register services once, use them in every route: Flight::course_service()->...
-Flight::register('category_service', 'CategoryService');
-Flight::register('course_service',   'CourseService');
-Flight::register('trainer_service',  'TrainerService');
-Flight::register('purchase_service', 'PurchaseService');
-Flight::register('user_service',     'UserService');
-Flight::register('review_service', 'ReviewService');
-Flight::register('currency_service', 'CurrencyService');
+Flight::register('category_service',  'CategoryService');
+Flight::register('course_service',    'CourseService');
+Flight::register('trainer_service',   'TrainerService');
+Flight::register('purchase_service',  'PurchaseService');
+Flight::register('user_service',      'UserService');
+Flight::register('review_service',    'ReviewService');
+Flight::register('currency_service',  'CurrencyService');
+Flight::register('auth_service',      'AuthService');
+Flight::register('dashboard_service', 'DashboardService');
 
-/*
- * ONE place that turns every exception into a JSON response.
- *  - HttpException (thrown by services) -> its own status code and message (400, 404...)
- *  - anything else (PDOException, bugs)  -> 500 with a generic message.
- *    Never send stack traces, SQL or file paths to the client!
- */
-Flight::map('error', function (Throwable $e) {
-    if ($e instanceof HttpException) {
-        $status = $e->get_status();
-        $message = $e->getMessage();
-    } else {
-        $status = 500;
-        $message = 'Something went wrong on the server. Please try again later.';
-        error_log($e);   // details only in the server log
-    }
-    Flight::response()
-        ->clearBody()
-        ->status($status)
-        ->header('Content-Type', 'application/json')
-        ->write(json_encode(['error' => $message]))
-        ->send();
+/* ---------- Global middleware ---------- */
+
+// 1. Request logging: every request -> logs/info.log
+$request_logger = new RequestLogMiddleware();
+Flight::before('start', function () use ($request_logger) {
+    $request_logger->before();
 });
 
-Flight::map('notFound', function () {
-    Flight::response()
-        ->clearBody()
-        ->status(404)
-        ->header('Content-Type', 'application/json')
-        ->write(json_encode(['error' => 'Endpoint not found.']))
-        ->send();
-});
+// 2. Error handling: every unhandled exception -> JSON response (+ logs/error.log)
+$error_handler = new ErrorMiddleware();
+Flight::map('error', [$error_handler, 'handle']);
+Flight::map('notFound', [$error_handler, 'not_found']);
+
+/* ---------- Public routes (no token needed) ---------- */
 
 Flight::route('GET /', function () {
-    Flight::json(['app' => 'MentorCourses API', 'message' => 'The backend is running.']);
+    Flight::json(['app' => 'MentorCourses API', 'message' => 'The backend is running.', 'docs' => 'public/v1/docs/']);
 });
 
-/* ---------- all entities, errors handled by Flight::map('error') above ---------- */
+// POST /auth/register, POST /auth/login (public); /auth/me has its own AuthMiddleware
+require_once __DIR__ . '/rest/routes/AuthRoutes.php';
 
+// The catalogue: GET is public (guests browse courses), POST/PUT/DELETE have Auth + Role[admin] per route
 require_once __DIR__ . '/rest/routes/CategoryRoutes.php';
 require_once __DIR__ . '/rest/routes/CourseRoutes.php';
 require_once __DIR__ . '/rest/routes/TrainerRoutes.php';
-require_once __DIR__ . '/rest/routes/PurchaseRoutes.php';
-require_once __DIR__ . '/rest/routes/UserRoutes.php';
-require_once __DIR__ . '/rest/routes/ReviewRoutes.php';
-require_once __DIR__ . '/rest/routes/CurrencyRoutes.php';
+
+/* ---------- Protected routes ----------
+ * AuthMiddleware runs before EVERY route in this group: written once, impossible to forget.
+ * Admin-only routes additionally have  ->addMiddleware(new RoleMiddleware([Roles::ADMIN]))
+ */
+Flight::group('', function () {
+    require_once __DIR__ . '/rest/routes/PurchaseRoutes.php';
+    require_once __DIR__ . '/rest/routes/ReviewRoutes.php';
+    require_once __DIR__ . '/rest/routes/UserRoutes.php';
+    require_once __DIR__ . '/rest/routes/DashboardRoutes.php';
+    require_once __DIR__ . '/rest/routes/CurrencyRoutes.php';
+}, [new AuthMiddleware()]);
 
 Flight::start();

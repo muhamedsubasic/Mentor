@@ -1,0 +1,45 @@
+/*
+ * Role-based visibility. app.js puts role-admin, role-student or role-guest on <body>.
+ * Hiding a button is only user experience – the backend still answers 403 (RoleMiddleware).
+ */
+body:not(.role-admin) .admin-only,
+body:not(.role-student) .user-only,
+body.role-guest .auth-only,
+body:not(.role-guest) .guest-only {
+  display: none !important;
+}
+
+.text-accent {
+  color: var(--accent-color);
+}
+
+/* Toasts above the sidebars and modals */
+#toast-container {
+  z-index: 2000;
+}
+
+/* Clickable course cards / titles */
+.course-link {
+  cursor: pointer;
+}
+
+.course-item .course-image,
+.user-course-image {
+  height: 200px;
+  object-fit: cover;
+  width: 100%;
+}
+
+.member .trainer-photo {
+  height: 260px;
+  object-fit: cover;
+  width: 100%;
+}
+
+.sidebar-user {
+  font-size: 0.9rem;
+}
+
+.stat-card .stat-value {
+  font-size: 2rem;
+}

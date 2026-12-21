@@ -8,6 +8,8 @@ class ReviewPaths
         tags: ['reviews'],
         summary: 'List all reviews (newest first)',
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 200,
                 description: 'List of reviews',
@@ -31,6 +33,7 @@ class ReviewPaths
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 200,
                 description: 'Reviews of the course (empty array if the course has none)',
@@ -59,6 +62,7 @@ class ReviewPaths
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 200,
                 description: 'The review',
@@ -82,6 +86,7 @@ class ReviewPaths
             content: new OA\JsonContent(ref: '#/components/schemas/ReviewInput')
         ),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 201,
                 description: 'Created review',
@@ -120,6 +125,8 @@ class ReviewPaths
             )
         ),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Not your review', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 200,
                 description: 'Updated review',
@@ -153,6 +160,8 @@ class ReviewPaths
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Not your review', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(
                 response: 200,
                 description: 'Deleted',

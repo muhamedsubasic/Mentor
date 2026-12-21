@@ -17,6 +17,13 @@ class Config
     public static function DB_USER()     { return self::get_env('DB_USER', 'root'); }
     public static function DB_PASSWORD() { return self::get_env('DB_PASSWORD', ''); }
 
+    /* ---------- Authentication (JWT) ---------- */
+    /** Long random string (at least 32 characters). Anybody who knows it can create valid tokens!
+     *  Generate one with:  php -r "echo bin2hex(random_bytes(32));" */
+    public static function JWT_SECRET()     { return self::get_env('JWT_SECRET', 'change-me-to-a-long-random-string-of-at-least-32-characters'); }
+    /** How long a token is valid, in seconds (default: 24 hours). */
+    public static function JWT_EXPIRATION() { return self::get_env('JWT_EXPIRATION', 60 * 60 * 24); }
+
     /**
      * Environment variables (set on the server) win over the default values above.
      */

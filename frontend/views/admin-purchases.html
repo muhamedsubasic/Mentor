@@ -1,34 +1,71 @@
-<div class="col-md-9 col-lg-10 p-4">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Recent Purchases</h2>
-  </div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Purchases</h2>
+  <button class="btn btn-success admin-only" id="add-purchase-button"><i class="bi bi-plus-lg"></i> Record Purchase</button>
+</div>
 
-  <div class="card border-0 shadow-sm p-4">
-    <div class="table-responsive">
-      <table class="table table-hover align-middle">
-        <thead class="table-light">
-          <tr>
-            <th>User</th>
-            <th>Course</th>
-            <th>Amount</th>
-            <th>Date</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>John Doe</td>
-            <td>Website Design</td>
-            <td>$169.00</td>
-            <td>Oct 24, 2026</td>
-          </tr>
-          <tr>
-            <td>Jane Smith</td>
-            <td>Copywriting</td>
-            <td>$180.00</td>
-            <td>Oct 23, 2026</td>
-          </tr>
-        </tbody>
-      </table>
+<div class="card border-0 shadow-sm p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted">Total revenue</span>
+    <strong class="fs-4" id="purchases-revenue">–</strong>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>User</th>
+          <th>Course</th>
+          <th>Amount</th>
+          <th>Date</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <!-- Filled by admin-purchases-page.js from GET /purchases -->
+      <tbody id="purchases-table"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Record a purchase for a user (the amount is always taken from the course price on the server) -->
+<div class="modal fade" id="purchase-modal" tabindex="-1" aria-labelledby="purchase-modal-title" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" id="purchase-form">
+      <div class="modal-header">
+        <h5 class="modal-title" id="purchase-modal-title">Record Purchase</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label" for="purchase-user">User</label>
+          <select class="form-select" id="purchase-user" name="user_id" required></select>
+        </div>
+        <div>
+          <label class="form-label" for="purchase-course">Course</label>
+          <select class="form-select" id="purchase-course" name="course_id" required></select>
+          <div class="form-text">The amount is the current course price.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Refund confirmation modal -->
+<div class="modal fade" id="delete-purchase-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Refund Purchase</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">Refund <strong id="delete-purchase-name"></strong>? The purchase is removed.</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-delete-purchase">Refund</button>
+      </div>
     </div>
   </div>
 </div>

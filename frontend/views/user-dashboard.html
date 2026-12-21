@@ -1,18 +1,68 @@
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Welcome Back, Student!</h2>
-  </div>
-  
-  <div class="row gy-4 mb-4">
-    <div class="col-md-4">
-      <div class="card border-0 shadow-sm p-3" style="border-left: 4px solid #0d6efd !important;">
-        <h5 class="text-muted">Courses Owned</h5>
-        <h2 class="fw-bold mb-0">3</h2>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div class="card border-0 shadow-sm p-3" style="border-left: 4px solid #ffc107 !important;">
-        <h5 class="text-muted">Hours Learned</h5>
-        <h2 class="fw-bold mb-0">12.5</h2>
-      </div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Welcome Back, <span id="user-dashboard-name"></span>!</h2>
+  <a href="#courses" class="btn btn-primary"><i class="bi bi-search"></i> Browse Courses</a>
+</div>
+
+<!-- Filled by user-dashboard-page.js from GET /dashboard (personal statistics) -->
+<div class="row gy-4 mb-4">
+  <div class="col-md-4">
+    <div class="card stat-card primary border-0 shadow-sm p-3">
+      <h5 class="text-muted">Courses Owned</h5>
+      <h2 class="fw-bold mb-0" id="stat-courses-owned">–</h2>
     </div>
   </div>
+  <div class="col-md-4">
+    <div class="card stat-card warning border-0 shadow-sm p-3">
+      <h5 class="text-muted">Total Spent</h5>
+      <h2 class="fw-bold mb-0" id="stat-total-spent">–</h2>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card info border-0 shadow-sm p-3">
+      <h5 class="text-muted">Reviews Written</h5>
+      <h2 class="fw-bold mb-0" id="stat-my-reviews">–</h2>
+    </div>
+  </div>
+</div>
+
+<div class="row gy-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Recent Purchases</h5>
+        <a href="#user-purchases" class="small">See all</a>
+      </div>
+      <ul class="list-group list-group-flush" id="user-recent-purchases"></ul>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <!-- My profile: PUT /auth/me (name and password only) -->
+    <form class="card border-0 shadow-sm p-4 h-100" id="profile-form">
+      <h5 class="mb-3">My Profile</h5>
+      <div class="mb-3">
+        <label class="form-label" for="profile-email">Email</label>
+        <input type="email" class="form-control" id="profile-email" name="email" disabled>
+      </div>
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label" for="profile-first-name">First name</label>
+          <input type="text" class="form-control" id="profile-first-name" name="first_name" required>
+        </div>
+        <div class="col-md-6 mt-3 mt-md-0">
+          <label class="form-label" for="profile-last-name">Last name</label>
+          <input type="text" class="form-control" id="profile-last-name" name="last_name" required>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="profile-password">New password</label>
+        <input type="password" class="form-control" id="profile-password" name="password" autocomplete="new-password" placeholder="Leave empty to keep the current one">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="profile-password-confirm">Confirm new password</label>
+        <input type="password" class="form-control" id="profile-password-confirm" name="password_confirm" autocomplete="new-password">
+      </div>
+      <button type="submit" class="btn btn-primary">Save Profile</button>
+    </form>
+  </div>
+</div>
