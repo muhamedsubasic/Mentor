@@ -1,5 +1,5 @@
 /*
- * Small helpers used by many pages (Bootstrap 5 only – no extra libraries).
+ * Small helpers used by many controllers.
  */
 const Utils = {
     /** Bootstrap toast in the bottom-right corner. type: success | danger | warning | info */
@@ -38,9 +38,33 @@ const Utils = {
         bootstrap.Modal.getOrCreateInstance(document.querySelector(selector)).hide();
     },
 
-    /** Never put text from the database into HTML without escaping it (XSS). */
+    /**
+     * XSS protection: turn < > & " ' into HTML entities BEFORE putting data into HTML.
+     * Use it for EVERY value from the API inside a template string.
+     * (jQuery's .text() and .val() are safe already – .html() is NOT.)
+     */
     escape: function (value) {
-        return $("<div>").text(value === null || value === undefined ? "" : String(value)).html();
+        return String(value === null || value === undefined ? "" : value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    },
+
+    /** Grey overlay while a request is running. baseZ: above Bootstrap modals (1055), below the toasts (2000). */
+    block: function () {
+        $.blockUI({
+            message: '<div class="spinner-border text-light" role="status"></div>',
+            css: { border: "none", background: "transparent" },
+            baseZ: 1900,
+            fadeIn: 0
+        });
+    },
+
+    /** Must be called in BOTH callbacks (success and error) – otherwise the page stays locked. */
+    unblock: function () {
+        $.unblockUI({ fadeOut: 0 });
     },
 
     /** "199.99" -> "$199.99" */
@@ -82,7 +106,7 @@ const Utils = {
     options: function (items, valueKey, labelFn, placeholder) {
         let html = placeholder ? '<option value="">' + Utils.escape(placeholder) + "</option>" : "";
         items.forEach(function (item) {
-            html += '<option value="' + item[valueKey] + '">' + Utils.escape(labelFn(item)) + "</option>";
+            html += '<option value="' + Utils.escape(item[valueKey]) + '">' + Utils.escape(labelFn(item)) + "</option>";
         });
         return html;
     },
@@ -91,7 +115,7 @@ const Utils = {
     openCourse: function (id) {
         sessionStorage.setItem(Constants.COURSE_KEY, id);
         if (window.location.hash === "#course-details") {
-            CourseDetailsPage.init();
+            CourseDetailsController.init();
         } else {
             window.location.hash = "#course-details";
         }

@@ -21,7 +21,7 @@
       </nav>
     </div><!-- End Page Title -->
 
-    <!-- Course Details Section – filled by course-details-page.js from GET /courses/{id} -->
+    <!-- Course Details Section – filled by course-details-controller.js from GET /courses/{id} -->
     <section class="courses-course-details section">
 
       <div class="container">
@@ -59,7 +59,7 @@
             <div class="card border-0 shadow-sm p-3 mt-4">
               <h6 class="mb-2"><i class="bi bi-currency-exchange"></i> Price in your currency</h6>
               <p class="small text-muted mb-0 guest-only"><a href="#login">Log in</a> to convert the price.</p>
-              <form class="auth-only" id="course-convert-form">
+              <form class="auth-only" id="course-convert-form" novalidate>
                 <div class="input-group input-group-sm">
                   <select class="form-select" id="course-convert-currency" name="to" aria-label="Currency">
                     <option value="EUR">EUR – Euro</option>
@@ -92,7 +92,7 @@
 
           <div class="col-lg-5">
             <!-- Only for users who bought the course (the backend checks it too) -->
-            <form class="card border-0 shadow-sm p-4 d-none" id="detail-review-form">
+            <form class="card border-0 shadow-sm p-4 d-none" id="detail-review-form" novalidate>
               <h5 class="mb-3" id="detail-review-form-title">Write a review</h5>
               <input type="hidden" name="id">
               <div class="mb-3">

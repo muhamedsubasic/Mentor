@@ -16,7 +16,7 @@
           <th class="text-end">Actions</th>
         </tr>
       </thead>
-      <!-- Filled by admin-courses-page.js from GET /courses -->
+      <!-- Filled by admin-courses-controller.js from GET /courses -->
       <tbody id="courses-table"></tbody>
     </table>
   </div>
@@ -25,7 +25,7 @@
 <!-- Add / edit modal -->
 <div class="modal fade" id="course-modal" tabindex="-1" aria-labelledby="course-modal-title" aria-hidden="true">
   <div class="modal-dialog">
-    <form class="modal-content" id="course-form">
+    <form class="modal-content" id="course-form" novalidate>
       <div class="modal-header">
         <h5 class="modal-title" id="course-modal-title">Add Course</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

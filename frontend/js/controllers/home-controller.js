@@ -1,11 +1,11 @@
 /*
  * Home – counters, categories, popular courses and trainers from the public API.
  */
-const HomePage = {
+const HomeController = {
     ICONS: ["bi-code-slash", "bi-graph-up", "bi-palette", "bi-cpu", "bi-camera", "bi-translate", "bi-briefcase", "bi-heart-pulse"],
 
     init: function () {
-        HomePage.load();
+        HomeController.load();
 
         $("#home-categories").off("click").on("click", ".category-link", function (event) {
             event.preventDefault();
@@ -19,22 +19,22 @@ const HomePage = {
     },
 
     load: function () {
-        RestClient.get("courses", function (courses) {
+        CourseService.getAll(function (courses) {
             $("#home-count-courses").text(courses.length);
-            HomePage.renderCourses(courses.slice(0, 3));
+            HomeController.renderCourses(courses.slice(0, 3));
         });
-        RestClient.get("categories", function (categories) {
+        CategoryService.getAll(function (categories) {
             $("#home-count-categories").text(categories.length);
-            HomePage.renderCategories(categories);
+            HomeController.renderCategories(categories);
         });
-        RestClient.get("trainers", function (trainers) {
+        TrainerService.getAll(function (trainers) {
             $("#home-count-trainers").text(trainers.length);
-            HomePage.renderTrainers(trainers.slice(0, 3));
+            HomeController.renderTrainers(trainers.slice(0, 3));
         });
     },
 
     renderCourses: function (courses) {
-        $("#home-courses").html(courses.length ? courses.map(CoursesPage.card).join("")
+        $("#home-courses").html(courses.length ? courses.map(CoursesController.card).join("")
             : '<div class="col-12 text-center text-muted">No courses yet.</div>');
     },
 
@@ -42,8 +42,8 @@ const HomePage = {
         $("#home-categories").html(categories.map((category, index) => `
             <div class="col-lg-3 col-md-4">
                 <div class="features-item">
-                    <i class="bi ${HomePage.ICONS[index % HomePage.ICONS.length]} text-accent"></i>
-                    <h3><a href="#courses" class="stretched-link category-link" data-id="${category.id}">${Utils.escape(category.name)}</a></h3>
+                    <i class="bi ${HomeController.ICONS[index % HomeController.ICONS.length]} text-accent"></i>
+                    <h3><a href="#courses" class="stretched-link category-link" data-id="${Utils.escape(category.id)}">${Utils.escape(category.name)}</a></h3>
                 </div>
             </div>`).join(""));
     },

@@ -1,0 +1,9 @@
+# Never copy local dependencies, secrets or logs into the image
+.git
+.github
+.env
+backend/vendor
+backend/config/config.php
+backend/logs/*
+database
+docs

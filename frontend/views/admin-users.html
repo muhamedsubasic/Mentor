@@ -16,7 +16,7 @@
           <th class="text-end">Actions</th>
         </tr>
       </thead>
-      <!-- Filled by admin-users-page.js from GET /users -->
+      <!-- Filled by admin-users-controller.js from GET /users -->
       <tbody id="users-table"></tbody>
     </table>
   </div>
@@ -25,7 +25,7 @@
 <!-- Add / edit modal -->
 <div class="modal fade" id="user-modal" tabindex="-1" aria-labelledby="user-modal-title" aria-hidden="true">
   <div class="modal-dialog">
-    <form class="modal-content" id="user-form">
+    <form class="modal-content" id="user-form" novalidate>
       <div class="modal-header">
         <h5 class="modal-title" id="user-modal-title">Add User</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

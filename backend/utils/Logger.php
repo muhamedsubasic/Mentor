@@ -5,12 +5,15 @@
  *   [2026-12-20 14:05:12] INFO GET /courses 200 user=2 role=student 35ms
  *   [2026-12-20 14:05:13] ERROR POST /purchases 500 user=2 role=student PDOException: ... (PurchaseDao.php:42)
  *
+ * On a server the folder can be changed with the environment variable LOG_DIR
+ * (a container loses its own files when it restarts).
+ *
  * Never log passwords or tokens – only WHO did WHAT (user id, URL, status).
  */
 class Logger
 {
-    const INFO_FILE = __DIR__ . '/../logs/info.log';
-    const ERROR_FILE = __DIR__ . '/../logs/error.log';
+    const INFO_FILE = 'info.log';
+    const ERROR_FILE = 'error.log';
 
     public static function info($message)
     {
@@ -22,8 +25,9 @@ class Logger
         self::write(self::ERROR_FILE, 'ERROR', $message);
     }
 
-    private static function write($file, $level, $message)
+    private static function write($file_name, $level, $message)
     {
+        $file = (getenv('LOG_DIR') ?: __DIR__ . '/../logs') . '/' . $file_name;
         // "@" – a full disk or a missing permission must never crash the request itself
         if (!is_dir(dirname($file))) {
             @mkdir(dirname($file), 0775, true);
