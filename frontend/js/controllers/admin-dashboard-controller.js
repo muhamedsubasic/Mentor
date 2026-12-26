@@ -1,16 +1,16 @@
 /*
  * Admin dashboard – platform statistics from GET /dashboard (the backend answers per role).
  */
-const AdminDashboardPage = {
+const AdminDashboardController = {
     init: function () {
         const user = Auth.getUser();
         $("#admin-dashboard-name").text(user.first_name + " " + user.last_name);
-        AdminDashboardPage.load();
+        AdminDashboardController.load();
     },
 
     load: function () {
-        RestClient.get("dashboard", function (stats) {
-            AdminDashboardPage.render(stats);
+        DashboardService.getStats(function (stats) {
+            AdminDashboardController.render(stats);
         });
     },
 

@@ -1,9 +1,9 @@
 /*
  * Trainers – public list of trainers with the courses each one teaches.
  */
-const TrainersPage = {
+const TrainersController = {
     init: function () {
-        TrainersPage.load();
+        TrainersController.load();
 
         $("#trainers-list").off("click").on("click", ".course-link", function (event) {
             event.preventDefault();
@@ -13,9 +13,9 @@ const TrainersPage = {
 
     /** Two requests; render only when BOTH answers are there. */
     load: function () {
-        RestClient.get("trainers", function (trainers) {
-            RestClient.get("courses", function (courses) {
-                TrainersPage.render(trainers, courses);
+        TrainerService.getAll(function (trainers) {
+            CourseService.getAll(function (courses) {
+                TrainersController.render(trainers, courses);
             });
         });
     },
@@ -28,7 +28,7 @@ const TrainersPage = {
         $("#trainers-list").html(trainers.map(trainer => {
             const own = courses.filter(c => c.trainer_id === trainer.id);
             const links = own.length
-                ? own.map(c => `<a href="#course-details" class="course-link d-block" data-id="${c.id}">${Utils.escape(c.name)}</a>`).join("")
+                ? own.map(c => `<a href="#course-details" class="course-link d-block" data-id="${Utils.escape(c.id)}">${Utils.escape(c.name)}</a>`).join("")
                 : '<span class="text-muted">No courses yet</span>';
             return `
                 <div class="col-lg-4 col-md-6 member">

@@ -10,7 +10,10 @@ ini_set('display_errors', '0');
 require __DIR__ . '/../../../vendor/autoload.php';
 
 // Base URL of the API, e.g. http://localhost:8000/backend/ (works locally and after deployment)
-$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+// (a hosting platform ends HTTPS before our container and tells us with X-Forwarded-Proto)
+$is_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+$scheme = $is_https ? 'https' : 'http';
 $path = preg_replace('#public/v1/docs/swagger\.php$#', '', parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 define('API_BASE_URL', $scheme . '://' . $_SERVER['HTTP_HOST'] . $path);
 

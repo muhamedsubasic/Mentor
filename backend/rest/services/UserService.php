@@ -68,6 +68,7 @@ class UserService extends BaseService
         Validator::required($user, ['first_name', 'last_name', 'email', 'role']);
         Validator::length($user['first_name'], 'first_name', 2, 50);
         Validator::length($user['last_name'], 'last_name', 2, 50);
+        Validator::length($user['email'], 'email', 1, 100);
         Validator::email($user['email']);
         Validator::one_of($user['role'], 'role', Roles::all());
 

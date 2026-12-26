@@ -2,9 +2,9 @@
  * My Courses – the courses the logged-in user bought.
  * GET /purchases returns ONLY the user's own purchases (filtered in SQL on the backend).
  */
-const UserCoursesPage = {
+const UserCoursesController = {
     init: function () {
-        UserCoursesPage.load();
+        UserCoursesController.load();
 
         $("#user-courses-list").off("click").on("click", ".course-link", function (event) {
             event.preventDefault();
@@ -13,8 +13,8 @@ const UserCoursesPage = {
     },
 
     load: function () {
-        RestClient.get("purchases", function (purchases) {
-            UserCoursesPage.render(purchases);
+        PurchaseService.getAll(function (purchases) {
+            UserCoursesController.render(purchases);
         });
     },
 
@@ -35,7 +35,7 @@ const UserCoursesPage = {
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title">${Utils.escape(purchase.course_name)}</h5>
                         <p class="card-text text-muted small">Bought on ${Utils.formatDate(purchase.purchased_at)}</p>
-                        <a href="#course-details" class="btn btn-primary w-100 mt-auto course-link" data-id="${purchase.course_id}">Go to Course &amp; Review</a>
+                        <a href="#course-details" class="btn btn-primary w-100 mt-auto course-link" data-id="${Utils.escape(purchase.course_id)}">Go to Course &amp; Review</a>
                     </div>
                 </div>
             </div>`).join(""));

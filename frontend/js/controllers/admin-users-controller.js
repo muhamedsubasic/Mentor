@@ -1,34 +1,30 @@
 /*
  * Admin – users: list + add/edit/delete. An empty password on edit keeps the current one.
  */
-const AdminUsersPage = {
+const AdminUsersController = {
     users: [],
 
     init: function () {
-        AdminUsersPage.load();
+        AdminUsersController.load();
 
         $("#add-user-button").off("click").on("click", function () {
-            $("#user-form")[0].reset();
-            $("#user-form [name=id]").val("");
+            Validation.reset("#user-form");
             $("#user-modal-title").text("Add User");
             $("#user-password-help").text("At least 8 characters, including a letter and a number.");
             Utils.showModal("#user-modal");
         });
-        $("#user-form").off("submit").on("submit", function (event) {
-            event.preventDefault();
-            AdminUsersPage.save(Utils.formData("#user-form"));
-        });
-        $("#confirm-delete-user").off("click").on("click", AdminUsersPage.remove);
+        Validation.attach("#user-form", Validation.RULES.user, AdminUsersController.save);
+        $("#confirm-delete-user").off("click").on("click", AdminUsersController.remove);
 
         $("#users-table").off("click")
-            .on("click", ".btn-edit", function () { AdminUsersPage.openEditModal($(this).data("id")); })
-            .on("click", ".btn-delete", function () { AdminUsersPage.openDeleteModal($(this).data("id")); });
+            .on("click", ".btn-edit", function () { AdminUsersController.openEditModal($(this).data("id")); })
+            .on("click", ".btn-delete", function () { AdminUsersController.openDeleteModal($(this).data("id")); });
     },
 
     load: function () {
-        RestClient.get("users", function (users) {
-            AdminUsersPage.users = users;
-            AdminUsersPage.render(users);
+        UserService.getAll(function (users) {
+            AdminUsersController.users = users;
+            AdminUsersController.render(users);
         });
     },
 
@@ -36,14 +32,14 @@ const AdminUsersPage = {
         const me = Auth.getUser();
         $("#users-table").html(users.map(user => `
             <tr>
-                <td>${user.id}</td>
+                <td>${Utils.escape(user.id)}</td>
                 <td><strong>${Utils.escape(user.first_name + " " + user.last_name)}</strong></td>
                 <td>${Utils.escape(user.email)}</td>
-                <td>${AdminUsersPage.roleBadge(user.role)}</td>
+                <td>${AdminUsersController.roleBadge(user.role)}</td>
                 <td>${Utils.formatDate(user.created_at)}</td>
                 <td class="text-end text-nowrap">
-                    <button class="btn btn-sm btn-primary btn-edit" data-id="${user.id}" title="Edit"><i class="bi bi-pencil"></i></button>
-                    ${user.id === me.id ? "" : `<button class="btn btn-sm btn-danger btn-delete" data-id="${user.id}" title="Delete"><i class="bi bi-trash"></i></button>`}
+                    <button class="btn btn-sm btn-primary btn-edit" data-id="${Utils.escape(user.id)}" title="Edit"><i class="bi bi-pencil"></i></button>
+                    ${user.id === me.id ? "" : `<button class="btn btn-sm btn-danger btn-delete" data-id="${Utils.escape(user.id)}" title="Delete"><i class="bi bi-trash"></i></button>`}
                 </td>
             </tr>`).join(""));
     },
@@ -55,8 +51,8 @@ const AdminUsersPage = {
     },
 
     openEditModal: function (id) {
-        const user = AdminUsersPage.users.find(u => u.id === id);
-        $("#user-form")[0].reset();
+        const user = AdminUsersController.users.find(u => u.id === id);
+        Validation.reset("#user-form");
         Utils.fillForm("#user-form", {
             id: user.id, first_name: user.first_name, last_name: user.last_name, email: user.email, role: user.role
         });
@@ -67,30 +63,40 @@ const AdminUsersPage = {
 
     save: function (user) {
         const done = function () {
+            Utils.unblock();
             Utils.hideModal("#user-modal");
             Utils.toast("User saved.");
-            AdminUsersPage.load();
+            AdminUsersController.load();
         };
+        const failed = function (message) {
+            Utils.unblock();
+            Utils.toast(message, "danger");       // rules only the server can check
+        };
+
+        Utils.block();
         if (user.id) {
-            RestClient.put("users/" + user.id, user, done);
+            UserService.update(user.id, user, done, failed);
         } else {
-            RestClient.post("users", user, done);
+            UserService.create(user, done, failed);
         }
     },
 
     openDeleteModal: function (id) {
-        const user = AdminUsersPage.users.find(u => u.id === id);
+        const user = AdminUsersController.users.find(u => u.id === id);
         $("#delete-user-name").text(user.first_name + " " + user.last_name);
         $("#confirm-delete-user").data("id", id);
         Utils.showModal("#delete-user-modal");
     },
 
     remove: function () {
-        RestClient.delete("users/" + $("#confirm-delete-user").data("id"), function () {
+        Utils.block();
+        UserService.remove($("#confirm-delete-user").data("id"), function () {
+            Utils.unblock();
             Utils.hideModal("#delete-user-modal");
             Utils.toast("User deleted.");
-            AdminUsersPage.load();
+            AdminUsersController.load();
         }, function (message) {
+            Utils.unblock();
             Utils.hideModal("#delete-user-modal");
             Utils.toast(message, "danger");       // e.g. "You cannot delete your own account."
         });

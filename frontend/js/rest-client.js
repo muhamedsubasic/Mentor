@@ -1,5 +1,5 @@
 /*
- * RestClient – the ONLY place that calls $.ajax.
+ * RestClient – the ONLY place that calls $.ajax. Only the files in js/services/ use it.
  *
  *   RestClient.get("courses", function (courses) { ... });
  *   RestClient.post("courses", { name: "..." }, function (course) { ... }, function (message) { ... });
@@ -7,7 +7,6 @@
  * - sends and receives JSON
  * - adds "Authorization: Bearer <token>" to every request
  * - 401 -> token is missing/invalid/expired -> token removed, back to the login page
- * - 403 -> "You do not have permission to do this."
  * - 0   -> the backend cannot be reached
  */
 const RestClient = {
@@ -48,18 +47,16 @@ const RestClient = {
 
     handleError: function (xhr, url, onError) {
         const message = (xhr.responseJSON && xhr.responseJSON.error)
-            || (xhr.status === 0 ? "Cannot reach the server. Is Apache running in XAMPP?" : "Unexpected error (" + xhr.status + ").");
+            || (xhr.status === 0 ? "Cannot reach the server. Please try again later." : "Unexpected error (" + xhr.status + ").");
 
         // 401 on a normal request = the session is over. (On the login form itself it means "wrong password".)
         if (xhr.status === 401 && url !== "auth/login") {
+            Utils.unblock();                       // onError is not called here, so release the page
+            // an open modal would leave its dark backdrop over the login page
+            $(".modal.show").each(function () { Utils.hideModal("#" + this.id); });
             Auth.clear();
             Utils.toast("Your session has expired. Please log in again.", "warning");
             window.location.hash = "#login";
-            return;
-        }
-        if (xhr.status === 403) {
-            Utils.toast(message || "You do not have permission to do this.", "danger");
-            if (onError) onError(message, xhr);
             return;
         }
         if (onError) {
