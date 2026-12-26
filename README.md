@@ -1,6 +1,6 @@
 # Mentor
 
-Mentor: Full-stack learning platform built as a Sigle Page Application. The platform provides regular users to browse courses, view trainers, read events, make course purchases and leave reviews. Administrators have access to a dedicated dashboard to manage users, courses, trainers, events and monitor websites.
+Mentor: Full-stack learning platform built as a Single Page Application. The platform provides regular users to browse courses, view trainers, read events, make course purchases and leave reviews. Administrators have access to a dedicated dashboard to manage users, courses, trainers, events and monitor website.
 
 **Live application:** <https://mentor-courses-hjereadyb9ccewdr.austriaeast-01.azurewebsites.net/frontend/>
 
