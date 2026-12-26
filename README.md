@@ -20,7 +20,7 @@ Entities: users, courses, categories, trainers, purchases, reviews.
 - Backend: PHP with FlightPHP (REST API), PDO, MySQL
 - Frontend libraries: jQuery Validation, jQuery blockUI
 - Local server: XAMPP
-- Hosting: Docker (Apache + PHP 8.3) on Azure App Service, Azure Database for MySQL
+- Hosting: Docker (Apache + PHP 8.5) on Azure App Service, Azure Database for MySQL
  
 ## Folder structure
 - frontend/: css/, assets/, views/ (HTML only, one file per view), js/

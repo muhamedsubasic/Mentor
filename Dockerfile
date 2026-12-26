@@ -1,11 +1,11 @@
-# Mentor – production image: Apache + PHP 8.3 serving frontend/ and backend/
+# Mentor – production image: Apache + PHP 8.5 serving frontend/ and backend/
 #
 #   docker build -t mentor .
 #   docker run -p 8080:80 -e DB_HOST=... -e DB_PASSWORD=... -e JWT_SECRET=... mentor
 #
 # All secrets come from ENVIRONMENT VARIABLES (read by Config::get_env) – never baked into the image.
 
-FROM php:8.3-apache
+FROM php:8.5-apache
 
 # PHP extension for MySQL + Apache mod_rewrite (needed by backend/.htaccess)
 RUN apt-get update && apt-get install -y --no-install-recommends unzip ca-certificates \
