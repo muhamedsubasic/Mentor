@@ -43,3 +43,16 @@ body:not(.role-guest) .guest-only {
 .stat-card .stat-value {
   font-size: 2rem;
 }
+
+/* jQuery Validation shows and hides the messages itself (Bootstrap hides them by default) */
+div.invalid-feedback {
+  display: block;
+}
+
+/* The template sets its own border colors on these forms – an invalid field must still be red */
+.auth-card .form-control.is-invalid,
+.auth-card .form-control.is-invalid:focus,
+.contact .php-email-form .form-control.is-invalid,
+.contact .php-email-form .form-control.is-invalid:focus {
+  border-color: var(--bs-form-invalid-border-color);
+}

@@ -5,7 +5,7 @@
  *  - admins: edit/delete any review (moderation)
  *  - logged in: convert the price with the external currency API
  */
-const CourseDetailsPage = {
+const CourseDetailsController = {
     course: null,
     reviews: [],
     owned: false,
@@ -17,33 +17,27 @@ const CourseDetailsPage = {
             return;
         }
         $("#course-converted, #course-rate").text("");
-        CourseDetailsPage.resetReviewForm();
-        CourseDetailsPage.load(id);
+        CourseDetailsController.resetReviewForm();
+        CourseDetailsController.load(id);
 
-        $("#buy-course-button").off("click").on("click", CourseDetailsPage.buy);
-        $("#course-convert-form").off("submit").on("submit", function (event) {
-            event.preventDefault();
-            CourseDetailsPage.convert($("#course-convert-currency").val());
-        });
-        $("#detail-review-form").off("submit").on("submit", function (event) {
-            event.preventDefault();
-            CourseDetailsPage.saveReview(Utils.formData("#detail-review-form"));
-        });
+        $("#buy-course-button").off("click").on("click", CourseDetailsController.buy);
+        Validation.attach("#course-convert-form", Validation.RULES.currency, CourseDetailsController.convert);
+        Validation.attach("#detail-review-form", Validation.RULES.review, CourseDetailsController.saveReview);
         $("#detail-review-cancel-button").off("click").on("click", function () {
-            CourseDetailsPage.resetReviewForm();
-            CourseDetailsPage.renderReviewForm();
+            CourseDetailsController.resetReviewForm();
+            CourseDetailsController.renderReviewForm();
         });
         $("#course-reviews").off("click")
-            .on("click", ".btn-edit-review", function () { CourseDetailsPage.editReview($(this).data("id")); })
-            .on("click", ".btn-delete-review", function () { CourseDetailsPage.deleteReview($(this).data("id")); });
+            .on("click", ".btn-edit-review", function () { CourseDetailsController.editReview($(this).data("id")); })
+            .on("click", ".btn-delete-review", function () { CourseDetailsController.deleteReview($(this).data("id")); });
     },
 
     load: function (id) {
-        RestClient.get("courses/" + id, function (course) {
-            CourseDetailsPage.course = course;
-            CourseDetailsPage.renderCourse(course);
-            CourseDetailsPage.loadOwnership();
-            CourseDetailsPage.loadReviews();
+        CourseService.getById(id, function (course) {
+            CourseDetailsController.course = course;
+            CourseDetailsController.renderCourse(course);
+            CourseDetailsController.loadOwnership();
+            CourseDetailsController.loadReviews();
         }, function (message) {
             Utils.toast(message, "danger");           // "Course not found."
             window.location.hash = "#courses";
@@ -52,24 +46,24 @@ const CourseDetailsPage = {
 
     /** Did the logged-in user buy this course? (GET /purchases returns only their own purchases) */
     loadOwnership: function () {
-        CourseDetailsPage.owned = false;
+        CourseDetailsController.owned = false;
         const user = Auth.getUser();
         if (!user || user.role !== Constants.STUDENT_ROLE) {
-            CourseDetailsPage.renderBuy();
+            CourseDetailsController.renderBuy();
             return;
         }
-        RestClient.get("purchases", function (purchases) {
-            CourseDetailsPage.owned = purchases.some(p => p.course_id === CourseDetailsPage.course.id);
-            CourseDetailsPage.renderBuy();
-            CourseDetailsPage.renderReviewForm();
+        PurchaseService.getAll(function (purchases) {
+            CourseDetailsController.owned = purchases.some(p => p.course_id === CourseDetailsController.course.id);
+            CourseDetailsController.renderBuy();
+            CourseDetailsController.renderReviewForm();
         });
     },
 
     loadReviews: function () {
-        RestClient.get("courses/" + CourseDetailsPage.course.id + "/reviews", function (reviews) {
-            CourseDetailsPage.reviews = reviews;
-            CourseDetailsPage.renderReviews(reviews);
-            CourseDetailsPage.renderReviewForm();
+        ReviewService.getByCourse(CourseDetailsController.course.id, function (reviews) {
+            CourseDetailsController.reviews = reviews;
+            CourseDetailsController.renderReviews(reviews);
+            CourseDetailsController.renderReviewForm();
         });
     },
 
@@ -83,8 +77,8 @@ const CourseDetailsPage = {
     },
 
     renderBuy: function () {
-        $("#buy-course-button").toggleClass("d-none", CourseDetailsPage.owned);
-        $("#course-owned").toggleClass("d-none", !CourseDetailsPage.owned);
+        $("#buy-course-button").toggleClass("d-none", CourseDetailsController.owned);
+        $("#course-owned").toggleClass("d-none", !CourseDetailsController.owned);
     },
 
     renderReviews: function (reviews) {
@@ -112,8 +106,8 @@ const CourseDetailsPage = {
                     <p class="mb-0 mt-2">${Utils.escape(review.comment || "")}</p>
                     ${canEdit ? `
                     <div class="mt-2 text-end">
-                        <button class="btn btn-sm btn-outline-primary btn-edit-review" data-id="${review.id}"><i class="bi bi-pencil"></i> Edit</button>
-                        <button class="btn btn-sm btn-outline-danger btn-delete-review" data-id="${review.id}"><i class="bi bi-trash"></i> Delete</button>
+                        <button class="btn btn-sm btn-outline-primary btn-edit-review" data-id="${Utils.escape(review.id)}"><i class="bi bi-pencil"></i> Edit</button>
+                        <button class="btn btn-sm btn-outline-danger btn-delete-review" data-id="${Utils.escape(review.id)}"><i class="bi bi-trash"></i> Delete</button>
                     </div>` : ""}
                 </div>`;
         }).join(""));
@@ -123,76 +117,92 @@ const CourseDetailsPage = {
     renderReviewForm: function () {
         const user = Auth.getUser();
         const editing = $("#detail-review-form [name=id]").val() !== "";
-        const reviewed = user && CourseDetailsPage.reviews.some(r => r.user_id === user.id);
+        const reviewed = user && CourseDetailsController.reviews.some(r => r.user_id === user.id);
         let hint = "";
 
         if (!user) hint = "Log in and buy this course to write a review.";
-        else if (user.role === Constants.STUDENT_ROLE && !CourseDetailsPage.owned) hint = "Buy this course to write a review.";
+        else if (user.role === Constants.STUDENT_ROLE && !CourseDetailsController.owned) hint = "Buy this course to write a review.";
 
-        const showForm = editing || (user && user.role === Constants.STUDENT_ROLE && CourseDetailsPage.owned && !reviewed);
+        const showForm = editing || (user && user.role === Constants.STUDENT_ROLE && CourseDetailsController.owned && !reviewed);
         $("#detail-review-form").toggleClass("d-none", !showForm);
         $("#detail-review-hint").text(hint).toggleClass("d-none", showForm || hint === "");
     },
 
     resetReviewForm: function () {
-        $("#detail-review-form")[0].reset();
-        $("#detail-review-form [name=id]").val("");
+        Validation.reset("#detail-review-form");
         $("#detail-review-form-title").text("Write a review");
         $("#detail-review-cancel-button").addClass("d-none");
     },
 
     buy: function () {
         // only course_id is sent: user_id comes from the token, the amount from the course price (server side)
-        RestClient.post("purchases", { course_id: CourseDetailsPage.course.id }, function () {
+        Utils.block();
+        PurchaseService.create({ course_id: CourseDetailsController.course.id }, function () {
+            Utils.unblock();
             Utils.toast("Course purchased. Enjoy learning!");
-            CourseDetailsPage.loadOwnership();
+            CourseDetailsController.loadOwnership();
         }, function (message) {
+            Utils.unblock();
             Utils.toast(message, "danger");
         });
     },
 
     editReview: function (id) {
-        const review = CourseDetailsPage.reviews.find(r => r.id === id);
+        const review = CourseDetailsController.reviews.find(r => r.id === id);
+        Validation.reset("#detail-review-form");
         Utils.fillForm("#detail-review-form", { id: review.id, rating: review.rating, comment: review.comment });
         $("#detail-review-form-title").text("Edit review");
         $("#detail-review-cancel-button").removeClass("d-none");
-        CourseDetailsPage.renderReviewForm();
+        CourseDetailsController.renderReviewForm();
         $("#course-review-comment").trigger("focus");
     },
 
     saveReview: function (review) {
         const done = function () {
+            Utils.unblock();
             Utils.toast("Review saved.");
-            CourseDetailsPage.resetReviewForm();
-            CourseDetailsPage.loadReviews();
+            CourseDetailsController.resetReviewForm();
+            CourseDetailsController.loadReviews();
         };
-        const failed = function (message) { Utils.toast(message, "danger"); };
+        const failed = function (message) {
+            Utils.unblock();
+            Utils.toast(message, "danger");
+        };
 
+        Utils.block();
         if (review.id) {
-            RestClient.put("reviews/" + review.id, review, done, failed);
+            ReviewService.update(review.id, review, done, failed);
         } else {
-            review.course_id = CourseDetailsPage.course.id;      // user_id is taken from the token
-            RestClient.post("reviews", review, done, failed);
+            review.course_id = CourseDetailsController.course.id;      // user_id is taken from the token
+            ReviewService.create(review, done, failed);
         }
     },
 
     deleteReview: function (id) {
         if (!window.confirm("Delete this review?")) return;
-        RestClient.delete("reviews/" + id, function () {
+        Utils.block();
+        ReviewService.remove(id, function () {
+            Utils.unblock();
             Utils.toast("Review deleted.");
-            CourseDetailsPage.resetReviewForm();
-            CourseDetailsPage.loadReviews();
+            CourseDetailsController.resetReviewForm();
+            CourseDetailsController.loadReviews();
+        }, function (message) {
+            Utils.unblock();
+            Utils.toast(message, "danger");
         });
     },
 
     /** The backend calls ExchangeRate-API – the API key never reaches the browser. */
-    convert: function (to) {
-        const query = $.param({ amount: CourseDetailsPage.course.price, from: "USD", to: to });
+    convert: function (data) {
+        const to = data.to;
+        Utils.block();
         $("#course-converted").text("Converting…");
-        RestClient.get("currency/convert?" + query, function (result) {
+        CurrencyService.convert(CourseDetailsController.course.price, "USD", to, function (result) {
+            Utils.unblock();
             $("#course-converted").text(Number(result.result).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " " + result.to);
             $("#course-rate").text("1 USD = " + result.rate + " " + result.to);
         }, function (message) {
+            Utils.unblock();
             $("#course-converted").text("");
             Utils.toast(message, "danger");
         });

@@ -2,7 +2,7 @@
  * Application bootstrap.
  *
  * spapp shows one <section> per URL hash (#courses, #admin-users...). For every view we register
- * an onReady callback: it runs EVERY time the view is shown and starts the view's page object,
+ * an onReady callback: it runs EVERY time the view is shown and starts the view's controller,
  * which loads fresh data with AJAX.
  *
  * The guard below is only user experience: the backend checks every request again
@@ -11,23 +11,24 @@
 $(document).ready(function () {
     const AUTH_VIEWS = ["login", "register"];
 
-    const PAGES = {
-        "home": HomePage,
-        "courses": CoursesPage,
-        "course-details": CourseDetailsPage,
-        "trainers": TrainersPage,
-        "login": LoginPage,
-        "register": RegisterPage,
-        "admin-dashboard": AdminDashboardPage,
-        "admin-users": AdminUsersPage,
-        "admin-courses": AdminCoursesPage,
-        "admin-categories": AdminCategoriesPage,
-        "admin-trainers": AdminTrainersPage,
-        "admin-purchases": AdminPurchasesPage,
-        "admin-reviews": AdminReviewsPage,
-        "user-dashboard": UserDashboardPage,
-        "user-courses": UserCoursesPage,
-        "user-purchases": UserPurchasesPage
+    const CONTROLLERS = {
+        "home": HomeController,
+        "courses": CoursesController,
+        "course-details": CourseDetailsController,
+        "trainers": TrainersController,
+        "contact": ContactController,
+        "login": LoginController,
+        "register": RegisterController,
+        "admin-dashboard": AdminDashboardController,
+        "admin-users": AdminUsersController,
+        "admin-courses": AdminCoursesController,
+        "admin-categories": AdminCategoriesController,
+        "admin-trainers": AdminTrainersController,
+        "admin-purchases": AdminPurchasesController,
+        "admin-reviews": AdminReviewsController,
+        "user-dashboard": UserDashboardController,
+        "user-courses": UserCoursesController,
+        "user-purchases": UserPurchasesController
     };
 
     const app = $.spapp({
@@ -62,8 +63,8 @@ $(document).ready(function () {
                 if (typeof window.initSPAWidgets === "function") {
                     window.initSPAWidgets();
                 }
-                if (PAGES[view] && redirectFor(view) === null) {
-                    PAGES[view].init();
+                if (CONTROLLERS[view] && redirectFor(view) === null) {
+                    CONTROLLERS[view].init();
                 }
             }
         });

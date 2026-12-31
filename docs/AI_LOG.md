@@ -79,3 +79,18 @@
    *How noticed:* Comparing the dropdown options with the roles in the database.
 
    *Fix:* Added a Trainer option to the dropdown.
+
+## Milestone 5 – Frontend MVC, validations, security, deployment
+
+**Tools used:** Copilot, for the refactoring into services and controllers, the validation rules, the security headers and the deployment.
+
+**Most important prompts**
+- "Guide me how to deploy the application with the GitHub Student Pack" (chosen: Azure for Students)
+
+**Cases where the AI was wrong**
+
+1. *What:* Invalid fields on the login, register and contact forms showed a message but no red border, because the CSS of the template was stronger than Bootstrap's `is-invalid`.
+
+   *How noticed:* Comparing the register form and the admin modal.
+
+   *Fix:* An extra rule in `css/app.css`.

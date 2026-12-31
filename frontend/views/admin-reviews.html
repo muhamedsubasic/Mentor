@@ -16,7 +16,7 @@
           <th class="text-end">Actions</th>
         </tr>
       </thead>
-      <!-- Filled by admin-reviews-page.js from GET /reviews -->
+      <!-- Filled by admin-reviews-controller.js from GET /reviews -->
       <tbody id="reviews-table"></tbody>
     </table>
   </div>
@@ -25,7 +25,7 @@
 <!-- Edit modal (only rating and comment can change) -->
 <div class="modal fade" id="review-modal" tabindex="-1" aria-labelledby="review-modal-title" aria-hidden="true">
   <div class="modal-dialog">
-    <form class="modal-content" id="review-form">
+    <form class="modal-content" id="review-form" novalidate>
       <div class="modal-header">
         <h5 class="modal-title" id="review-modal-title">Edit Review</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

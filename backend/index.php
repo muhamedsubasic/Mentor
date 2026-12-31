@@ -20,11 +20,13 @@ require_once __DIR__ . '/rest/services/ReviewService.php';
 require_once __DIR__ . '/rest/services/CurrencyService.php';
 require_once __DIR__ . '/rest/services/AuthService.php';
 require_once __DIR__ . '/rest/services/DashboardService.php';
+require_once __DIR__ . '/rest/services/ContactService.php';
 
 require_once __DIR__ . '/middleware/AuthMiddleware.php';
 require_once __DIR__ . '/middleware/RoleMiddleware.php';
 require_once __DIR__ . '/middleware/RequestLogMiddleware.php';
 require_once __DIR__ . '/middleware/ErrorMiddleware.php';
+require_once __DIR__ . '/middleware/SecurityHeadersMiddleware.php';
 require_once __DIR__ . '/utils/Roles.php';
 require_once __DIR__ . '/utils/Logger.php';
 
@@ -38,6 +40,7 @@ Flight::register('review_service',    'ReviewService');
 Flight::register('currency_service',  'CurrencyService');
 Flight::register('auth_service',      'AuthService');
 Flight::register('dashboard_service', 'DashboardService');
+Flight::register('contact_service',   'ContactService');
 
 /* ---------- Global middleware ---------- */
 
@@ -47,7 +50,13 @@ Flight::before('start', function () use ($request_logger) {
     $request_logger->before();
 });
 
-// 2. Error handling: every unhandled exception -> JSON response (+ logs/error.log)
+// 2. Security headers on every response
+$security_headers = new SecurityHeadersMiddleware();
+Flight::before('start', function () use ($security_headers) {
+    $security_headers->before();
+});
+
+// 3. Error handling: every unhandled exception -> JSON response (+ logs/error.log)
 $error_handler = new ErrorMiddleware();
 Flight::map('error', [$error_handler, 'handle']);
 Flight::map('notFound', [$error_handler, 'not_found']);
@@ -60,6 +69,9 @@ Flight::route('GET /', function () {
 
 // POST /auth/register, POST /auth/login (public); /auth/me has its own AuthMiddleware
 require_once __DIR__ . '/rest/routes/AuthRoutes.php';
+
+// POST /contact (public)
+require_once __DIR__ . '/rest/routes/ContactRoutes.php';
 
 // The catalogue: GET is public (guests browse courses), POST/PUT/DELETE have Auth + Role[admin] per route
 require_once __DIR__ . '/rest/routes/CategoryRoutes.php';

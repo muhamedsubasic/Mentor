@@ -1,15 +1,13 @@
 /*
  * User dashboard – personal statistics (GET /dashboard) and the own profile (GET/PUT /auth/me).
  */
-const UserDashboardPage = {
+const UserDashboardController = {
     init: function () {
         $("#user-dashboard-name").text(Auth.getUser().first_name);
-        UserDashboardPage.load();
+        Validation.reset("#profile-form");
+        UserDashboardController.load();
 
-        $("#profile-form").off("submit").on("submit", function (event) {
-            event.preventDefault();
-            UserDashboardPage.saveProfile(Utils.formData("#profile-form"));
-        });
+        Validation.attach("#profile-form", Validation.RULES.profile, UserDashboardController.saveProfile);
 
         $("#user-recent-purchases").off("click").on("click", ".course-link", function (event) {
             event.preventDefault();
@@ -18,10 +16,10 @@ const UserDashboardPage = {
     },
 
     load: function () {
-        RestClient.get("dashboard", function (stats) {
-            UserDashboardPage.render(stats);
+        DashboardService.getStats(function (stats) {
+            UserDashboardController.render(stats);
         });
-        RestClient.get("auth/me", function (user) {
+        AuthService.getProfile(function (user) {
             Utils.fillForm("#profile-form", { email: user.email, first_name: user.first_name, last_name: user.last_name });
         });
     },
@@ -37,17 +35,20 @@ const UserDashboardPage = {
         }
         $("#user-recent-purchases").html(stats.recent_purchases.map(purchase => `
             <li class="list-group-item d-flex justify-content-between align-items-center">
-                <a href="#course-details" class="course-link" data-id="${purchase.course_id}">${Utils.escape(purchase.course_name)}</a>
+                <a href="#course-details" class="course-link" data-id="${Utils.escape(purchase.course_id)}">${Utils.escape(purchase.course_name)}</a>
                 <span class="text-muted small">${Utils.formatDate(purchase.purchased_at)} · ${Utils.money(purchase.amount)}</span>
             </li>`).join(""));
     },
 
     saveProfile: function (profile) {
-        RestClient.put("auth/me", profile, function (user) {
+        Utils.block();
+        AuthService.updateProfile(profile, function (user) {
+            Utils.unblock();
             $("#profile-password, #profile-password-confirm").val("");
             $("#user-dashboard-name").text(user.first_name);
             Utils.toast("Profile saved. Your new name is shown everywhere after the next login.");
         }, function (message) {
+            Utils.unblock();
             Utils.toast(message, "danger");
         });
     }

@@ -65,7 +65,7 @@ class CourseService extends BaseService
     {
         Validator::required($course, ['category_id', 'trainer_id', 'name', 'price']);
         Validator::length($course['name'], 'name', 2, 150);
-        Validator::decimal($course['price'], 'price', 0);   
+        Validator::decimal($course['price'], 'price', 0, 99999999.99);     // DECIMAL(10,2)
 
         if (!$this->category_dao->get_by_id($course['category_id'])) {
             throw new ValidationException("Category with id {$course['category_id']} does not exist.");

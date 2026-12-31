@@ -34,14 +34,21 @@ class BaseDao
     public static function connection()
     {
         if (self::$connection === null) {
+            $options = [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+            ];
+            // Hosted databases (Azure) only accept encrypted connections
+            if (Config::DB_SSL_CA() !== '') {
+                // PHP 8.4 moved the constant into the class Pdo\Mysql
+                $ssl_ca = defined('Pdo\Mysql::ATTR_SSL_CA') ? constant('Pdo\Mysql::ATTR_SSL_CA') : PDO::MYSQL_ATTR_SSL_CA;
+                $options[$ssl_ca] = Config::DB_SSL_CA();
+            }
             self::$connection = new PDO(
                 "mysql:host=" . Config::DB_HOST() . ";port=" . Config::DB_PORT() . ";dbname=" . Config::DB_NAME() . ";charset=utf8mb4",
                 Config::DB_USER(),
                 Config::DB_PASSWORD(),
-                [
-                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-                ]
+                $options
             );
         }
         return self::$connection;

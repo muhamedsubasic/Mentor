@@ -157,17 +157,6 @@
             <li class="admin-only"><a href="#admin-dashboard">Admin Panel</a></li>
           </ul>
         </div>
-
-        <div class="col-lg-4 col-md-12 footer-newsletter">
-          <h4>Our Newsletter</h4>
-          <p>Subscribe to our newsletter and receive the latest news about our products and services!</p>
-          <form action="forms/newsletter.php" method="post" class="php-email-form">
-            <div class="newsletter-form"><input type="email" name="email"><input type="submit" value="Subscribe"></div>
-            <div class="loading">Loading</div>
-            <div class="error-message"></div>
-            <div class="sent-message">Your subscription request has been sent. Thank you!</div>
-          </form>
-        </div>
       </div>
     </div>
 
@@ -191,6 +180,8 @@
 
   <!-- Vendor JS Files -->
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.blockUI/2.70/jquery.blockUI.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
   <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="assets/vendor/aos/aos.js"></script>
   <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
@@ -205,22 +196,39 @@
   <script src="js/auth.js"></script>
   <script src="js/rest-client.js"></script>
   <script src="js/utils.js"></script>
-  <script src="js/pages/home-page.js"></script>
-  <script src="js/pages/courses-page.js"></script>
-  <script src="js/pages/course-details-page.js"></script>
-  <script src="js/pages/trainers-page.js"></script>
-  <script src="js/pages/login-page.js"></script>
-  <script src="js/pages/register-page.js"></script>
-  <script src="js/pages/admin-dashboard-page.js"></script>
-  <script src="js/pages/admin-users-page.js"></script>
-  <script src="js/pages/admin-courses-page.js"></script>
-  <script src="js/pages/admin-categories-page.js"></script>
-  <script src="js/pages/admin-trainers-page.js"></script>
-  <script src="js/pages/admin-purchases-page.js"></script>
-  <script src="js/pages/admin-reviews-page.js"></script>
-  <script src="js/pages/user-dashboard-page.js"></script>
-  <script src="js/pages/user-courses-page.js"></script>
-  <script src="js/pages/user-purchases-page.js"></script>
+  <script src="js/validation.js"></script>
+
+  <!-- Services: the requests to the backend -->
+  <script src="js/services/auth-service.js"></script>
+  <script src="js/services/category-service.js"></script>
+  <script src="js/services/contact-service.js"></script>
+  <script src="js/services/course-service.js"></script>
+  <script src="js/services/currency-service.js"></script>
+  <script src="js/services/dashboard-service.js"></script>
+  <script src="js/services/purchase-service.js"></script>
+  <script src="js/services/review-service.js"></script>
+  <script src="js/services/trainer-service.js"></script>
+  <script src="js/services/user-service.js"></script>
+
+  <!-- Controllers: events and DOM, one per view -->
+  <script src="js/controllers/home-controller.js"></script>
+  <script src="js/controllers/courses-controller.js"></script>
+  <script src="js/controllers/course-details-controller.js"></script>
+  <script src="js/controllers/trainers-controller.js"></script>
+  <script src="js/controllers/contact-controller.js"></script>
+  <script src="js/controllers/login-controller.js"></script>
+  <script src="js/controllers/register-controller.js"></script>
+  <script src="js/controllers/admin-dashboard-controller.js"></script>
+  <script src="js/controllers/admin-users-controller.js"></script>
+  <script src="js/controllers/admin-courses-controller.js"></script>
+  <script src="js/controllers/admin-categories-controller.js"></script>
+  <script src="js/controllers/admin-trainers-controller.js"></script>
+  <script src="js/controllers/admin-purchases-controller.js"></script>
+  <script src="js/controllers/admin-reviews-controller.js"></script>
+  <script src="js/controllers/user-dashboard-controller.js"></script>
+  <script src="js/controllers/user-courses-controller.js"></script>
+  <script src="js/controllers/user-purchases-controller.js"></script>
+
   <script src="js/app.js"></script>
 
 </body>

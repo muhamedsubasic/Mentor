@@ -94,6 +94,19 @@
   
   let glightboxInstance = null;
 
+  // Testimonials slider on the About page
+  const SWIPER_CONFIG = {
+    loop: true,
+    speed: 600,
+    autoplay: { delay: 5000 },
+    slidesPerView: "auto",
+    pagination: { el: ".swiper-pagination", type: "bullets", clickable: true },
+    breakpoints: {
+      320: { slidesPerView: 1, spaceBetween: 40 },
+      1200: { slidesPerView: 2, spaceBetween: 20 }
+    }
+  };
+
   function initSPAWidgets() {
     // 1. AOS (Animations)
     if (typeof AOS !== 'undefined') {
@@ -125,18 +138,7 @@
       document.querySelectorAll(".init-swiper").forEach(function(swiperElement) {
         if (swiperElement.swiper) return; // Skip if already initialized
         
-        const configElement = swiperElement.querySelector(".swiper-config");
-        if (!configElement) return;
-        
-        let config = JSON.parse(configElement.innerHTML.trim());
-
-        if (swiperElement.classList.contains("swiper-tab")) {
-          if (typeof initSwiperWithCustomPagination === 'function') {
-            initSwiperWithCustomPagination(swiperElement, config);
-          }
-        } else {
-          new Swiper(swiperElement, config);
-        }
+        new Swiper(swiperElement, SWIPER_CONFIG);
       });
     }
   }

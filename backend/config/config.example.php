@@ -13,9 +13,11 @@ class Config
 {
     public static function DB_HOST()     { return self::get_env('DB_HOST', '127.0.0.1'); }
     public static function DB_PORT()     { return self::get_env('DB_PORT', 3306); }
-    public static function DB_NAME()     { return self::get_env('DB_NAME', 'mentor'); }
+    public static function DB_NAME()     { return self::get_env('DB_NAME', 'mentorcourses'); }
     public static function DB_USER()     { return self::get_env('DB_USER', 'root'); }
     public static function DB_PASSWORD() { return self::get_env('DB_PASSWORD', ''); }
+    /** CA certificate file for an encrypted connection to a hosted database. Empty = no TLS (local XAMPP). */
+    public static function DB_SSL_CA()   { return self::get_env('DB_SSL_CA', ''); }
 
     /* ---------- Authentication (JWT) ---------- */
     /** Long random string (at least 32 characters). Anybody who knows it can create valid tokens!

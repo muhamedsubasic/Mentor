@@ -4,6 +4,10 @@ RewriteEngine On
 RewriteCond %{HTTP:Authorization} .
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
+# Internal files must never be opened directly in the browser (logs contain e-mail addresses)
+RewriteRule ^(config|logs|middleware|rest|utils|vendor)(/|$) - [F,L,NC]
+RewriteRule ^composer\.(json|lock)$ - [F,L,NC]
+
 # Send every request that is not an existing file/folder to index.php (FlightPHP)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

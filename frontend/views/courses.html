@@ -25,7 +25,7 @@
 
       <div class="container">
 
-        <form class="row g-2 mb-4" id="courses-filter-form">
+        <form class="row g-2 mb-4" id="courses-filter-form" novalidate>
           <div class="col-md-4">
             <select class="form-select" id="courses-category" name="category_id" aria-label="Category"></select>
           </div>
@@ -37,7 +37,7 @@
           </div>
         </form>
 
-        <!-- Filled by courses-page.js from GET /courses -->
+        <!-- Filled by courses-controller.js from GET /courses -->
         <div class="row gy-4" id="courses-list"></div>
 
       </div>
